@@ -3,20 +3,23 @@ import styled from 'styled-components';
 import colors from '../../assets/styles/variables/colors';
 import { reducedMotion } from './shared';
 
-/* Pinned horizontal "Already seen enough?" line: scrolling slides the text
-   sideways while each letter tumbles in from a random offset and springs
-   into place (elastic) as it crosses the screen. The cursor leaves a trail
-   of fading pixels; the text inverts over them (difference blend). */
+/* "Already seen enough?" (nathandodesign.webflow.io style).
+   1. Entrance: as the section scrolls up, a small square appears mid-screen
+      and grows while spinning until it covers the viewport.
+   2. The section pins on an empty screen; scrolling slides the line in from
+      off the right edge. Letters start scattered (random lift + tilt) and
+      spring into line with an elastic ease as they travel left, finishing
+      with the last word against the right edge. */
 
 const TEXT = 'Already seen enough? Let’s get to work.';
 
-const START = 0.9; // letter starts settling when its left edge is at 90% of the width…
-const END = 0.1; // …and is fully settled at 10%
-const MAX_Y = 200; // ± yPercent of the letter's height at the start
-const MAX_ROT = 30; // ± degrees at the start
-const SMOOTH = 0.12; // per-frame glide toward the scroll position (scrub)
-const CELL = 28; // pixel-trail square size (px)
-const TRAIL_LIFE = 700; // ms a pixel takes to fade
+const START = 0.9; // a letter starts settling when its left edge is at 90% of the width…
+const END = 0.1; // …and is settled by 10% (or by its final resting spot)
+const MAX_Y = 200; // ± yPercent scatter
+const MAX_ROT = 30; // ± degrees scatter
+const SMOOTH = 0.14; // per-frame scrub smoothing
+const SQUARE_START = 0.04; // square size at first sight (fraction of its final size)
+const SQUARE_SPIN = 150; // degrees turned while growing
 
 // gsap elastic.out(1.2, 1)
 const AMP = 1.2;
@@ -24,10 +27,10 @@ const PERIOD = 1;
 const P3 = (PERIOD / (2 * Math.PI)) * Math.asin(1 / AMP);
 const elasticOut = (t) =>
   t <= 0 ? 0 : t >= 1 ? 1 : AMP * 2 ** (-10 * t) * Math.sin(((t - P3) * 2 * Math.PI) / PERIOD) + 1;
-
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const clamp01 = (v) => Math.max(0, Math.min(v, 1));
 
-// Deterministic pseudo-random so the scatter is the same on every visit.
+// Deterministic pseudo-random so the scatter is identical on every visit.
 const seeded = (seed) => () => {
   seed = (seed * 16807) % 2147483647;
   return (seed - 1) / 2147483646;
@@ -35,6 +38,7 @@ const seeded = (seed) => () => {
 
 const Section = styled.section`
   position: relative;
+  z-index: 2; /* the entrance square paints over the section above */
   background: ${colors.bgCard};
   margin-top: 160px;
 
@@ -46,21 +50,25 @@ const Section = styled.section`
   }
 `;
 
+/* Fixed, centred square used only during the entrance. */
+const Square = styled.div`
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background: ${colors.bgCard};
+  outline: 1px solid ${colors.borderLight};
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform;
+`;
+
 const Pin = styled.div`
   position: sticky;
   top: 0;
   height: 100vh;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-
-  canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
 
   @media (prefers-reduced-motion: reduce) {
     position: relative;
@@ -71,17 +79,19 @@ const Pin = styled.div`
 `;
 
 const Line = styled.h2`
-  position: relative;
-  padding: 0 4vw;
+  position: absolute;
+  left: 0;
+  top: 24vh;
   width: max-content;
   white-space: nowrap;
-  font-size: clamp(96px, 14vw, 240px);
+  font-size: clamp(80px, 11vw, 200px);
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: ${colors.white};
-  mix-blend-mode: difference;
   will-change: transform;
+  /* parked off-screen right until the script takes over */
+  transform: translate3d(100vw, 0, 0);
 
   .l {
     display: inline-block;
@@ -89,9 +99,10 @@ const Line = styled.h2`
   }
 
   @media (prefers-reduced-motion: reduce) {
+    position: static;
+    transform: none;
     width: auto;
     white-space: normal;
-    padding: 0;
     font-size: clamp(56px, 9vw, 140px);
   }
 `;
@@ -100,7 +111,7 @@ export default function LetsWork() {
   const sectionRef = useRef(null);
   const pinRef = useRef(null);
   const lineRef = useRef(null);
-  const canvasRef = useRef(null);
+  const squareRef = useRef(null);
   const letterRefs = useRef([]);
 
   const chars = useMemo(() => {
@@ -116,134 +127,111 @@ export default function LetsWork() {
     const section = sectionRef.current;
     const pin = pinRef.current;
     const line = lineRef.current;
-    const canvas = canvasRef.current;
-    if (!section || !pin || !line || reducedMotion()) return undefined;
+    const square = squareRef.current;
+    if (!section || !pin || !line || !square || reducedMotion()) return undefined;
 
     const letters = letterRefs.current;
-    let distance = 0;
-    let lefts = []; // each letter's left edge within the line (px, untransformed)
+    let w = 0;
+    let vh = 0;
+    let startX = 0; // line fully off-screen right
+    let endX = 0; // last word against the right edge
+    let travel = 0;
+    let lefts = [];
+    let cover = 0; // square side that covers the viewport at any rotation
     let cur = 0;
     let raf = 0;
     let visible = false;
     let last = 0;
 
-    // Pin length = how far the line must travel; section = viewport + that.
     const measure = () => {
-      distance = Math.max(0, line.scrollWidth - pin.clientWidth);
-      section.style.height = `${window.innerHeight + distance}px`;
+      w = pin.clientWidth;
+      vh = window.innerHeight;
+      const textW = line.scrollWidth;
+      const pad = w * 0.04;
+      startX = w;
+      endX = Math.min(pad, w - pad - textW);
+      travel = startX - endX;
+      section.style.height = `${vh + travel}px`;
       lefts = letters.map((el) => (el ? el.offsetLeft : 0));
-      sizeCanvas();
+      cover = Math.hypot(w, vh) * 1.02;
     };
 
-    /* --- pixel trail --- */
-    const ctx = canvas.getContext('2d');
-    const cells = new Map(); // "cx,cy" -> born timestamp
-    let prev = null;
-    function sizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = pin.clientWidth * dpr;
-      canvas.height = pin.clientHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    const mark = (x, y, now) => {
-      cells.set(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`, now);
-    };
-    const onMove = (e) => {
-      if (e.pointerType === 'touch') return;
-      const r = pin.getBoundingClientRect();
-      const x = e.clientX - r.left;
-      const y = e.clientY - r.top;
-      const now = performance.now();
-      // fill the gap between samples so fast moves leave a continuous trail
-      if (prev) {
-        const steps = Math.ceil(Math.hypot(x - prev.x, y - prev.y) / (CELL / 2));
-        for (let i = 1; i < steps; i += 1) {
-          mark(prev.x + ((x - prev.x) * i) / steps, prev.y + ((y - prev.y) * i) / steps, now);
-        }
-      }
-      mark(x, y, now);
-      prev = { x, y };
-    };
-    const onLeave = () => {
-      prev = null;
-    };
-    const drawTrail = (now) => {
-      ctx.clearRect(0, 0, pin.clientWidth, pin.clientHeight);
-      ctx.fillStyle = colors.offWhite;
-      cells.forEach((born, key) => {
-        const age = (now - born) / TRAIL_LIFE;
-        if (age >= 1) {
-          cells.delete(key);
-          return;
-        }
-        const [cx, cy] = key.split(',').map(Number);
-        ctx.globalAlpha = 1 - age;
-        ctx.fillRect(cx * CELL, cy * CELL, CELL, CELL);
-      });
-      ctx.globalAlpha = 1;
-    };
-
-    /* --- scroll-driven line + letters --- */
     const frame = (now) => {
       const dt = last ? Math.min(now - last, 64) : 16.7;
       last = now;
       const rect = section.getBoundingClientRect();
-      const target = distance ? clamp01(-rect.top / distance) : 0;
+
+      // 1. entrance square: grows from section-top-at-bottom to section-top-at-top
+      const e = clamp01((vh - rect.top) / vh);
+      if (e > 0 && e < 1) {
+        const k = easeInOut(e);
+        const size = cover * (SQUARE_START + (1 - SQUARE_START) * k);
+        square.style.visibility = 'visible';
+        // size set directly (not scale) so the hairline outline stays 1px
+        square.style.width = `${size.toFixed(1)}px`;
+        square.style.height = `${size.toFixed(1)}px`;
+        square.style.transform = `translate(-50%, -50%) rotate(${(SQUARE_SPIN * k).toFixed(2)}deg)`;
+      } else {
+        square.style.visibility = 'hidden';
+      }
+
+      // 2. pinned horizontal travel
+      const target = travel ? clamp01(-rect.top / travel) : 0;
       cur += (target - cur) * (1 - (1 - SMOOTH) ** (dt / 16.7));
       if (Math.abs(target - cur) < 0.0001) cur = target;
-
-      const x = -cur * distance;
+      const x = startX - cur * travel;
       line.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
 
-      const w = pin.clientWidth;
       for (let i = 0; i < letters.length; i += 1) {
         const el = letters[i];
         if (!el) continue;
-        const left = lefts[i] + x; // on-screen left edge
-        // Letters near the end never reach END before the pin releases, so
-        // they settle at their final resting spot instead (and start earlier).
-        const finalLeft = lefts[i] - distance;
+        const left = lefts[i] + x;
+        // the last letters can't reach END before the pin releases, so they
+        // settle at their final resting spot instead (starting a bit earlier)
+        const finalLeft = lefts[i] + endX;
         const end = Math.max(END * w, finalLeft + 0.05 * w);
         const start = Math.max(START * w, end + (START - END) * w * 0.6);
-        const t = clamp01((start - left) / (start - end));
-        const k = 1 - elasticOut(t);
+        const k = 1 - elasticOut(clamp01((start - left) / (start - end)));
         el.style.transform =
-          k === 0 ? '' : `translateY(${(chars[i].y * k).toFixed(2)}%) rotate(${(chars[i].r * k).toFixed(2)}deg)`;
+          k === 0
+            ? ''
+            : `translateY(${(chars[i].y * k).toFixed(2)}%) rotate(${(chars[i].r * k).toFixed(2)}deg)`;
       }
 
-      drawTrail(now);
       raf = visible ? requestAnimationFrame(frame) : 0;
+      if (!raf) square.style.visibility = 'hidden';
     };
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !raf) {
-        last = 0;
-        raf = requestAnimationFrame(frame);
-      }
-    });
+    // Run while the section (or the approach to it) is on screen.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !raf) {
+          last = 0;
+          raf = requestAnimationFrame(frame);
+        }
+      },
+      { rootMargin: '0px 0px 10% 0px' }
+    );
 
     measure();
-    cur = distance ? clamp01(-section.getBoundingClientRect().top / distance) : 0;
+    const r0 = section.getBoundingClientRect();
+    cur = travel ? clamp01(-r0.top / travel) : 0;
     if (document.fonts?.ready) document.fonts.ready.then(measure);
     io.observe(section);
     window.addEventListener('resize', measure);
-    pin.addEventListener('pointermove', onMove);
-    pin.addEventListener('pointerleave', onLeave);
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', measure);
-      pin.removeEventListener('pointermove', onMove);
-      pin.removeEventListener('pointerleave', onLeave);
       section.style.height = '';
     };
   }, [chars]);
 
   return (
     <Section ref={sectionRef} aria-label="Let's get to work">
+      <Square ref={squareRef} aria-hidden="true" />
       <Pin ref={pinRef}>
-        <canvas ref={canvasRef} aria-hidden="true" />
         <Line ref={lineRef} aria-label={TEXT}>
           {chars.map(({ ch }, i) =>
             ch === ' ' ? (
