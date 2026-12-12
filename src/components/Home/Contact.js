@@ -1,18 +1,9 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import colors from '../../assets/styles/variables/colors';
-import { Container, MOBILE, Reveal, Section, reducedMotion, useInView } from './shared';
+import { Container, MOBILE, Reveal, Section, useInView } from './shared';
 
 const EMAIL = 'agamlamba2@gmail.com';
-const links = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/agamlamba/' },
-  { label: 'Book a meeting', href: 'https://calendly.com/agamlamba2/30min' },
-  {
-    label: 'Download CV',
-    href: 'https://www.dropbox.com/scl/fi/b92qa01p9q5m0mhhhizwy/Agam-Lamba-CV-v12-2026-compressed.pdf?rlkey=myfhl8lalme49w53od7z31fct&st=2mmmdgo6&e=1&dl=0',
-  },
-];
-
 const Wrap = styled.div`
   display: flex;
   flex-direction: column;
@@ -148,53 +139,6 @@ const Send = styled.button`
   }
 `;
 
-const LinkRow = styled.ul`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 32px;
-
-  a {
-    font-size: 17px;
-    color: ${colors.gray};
-    background: linear-gradient(${colors.primary}, ${colors.primary}) left bottom / 0 1px no-repeat;
-    padding-bottom: 2px;
-    transition: color 0.2s ease, background-size 0.3s ease;
-  }
-  a:hover,
-  a:focus-visible {
-    color: ${colors.white};
-    background-size: 100% 1px;
-  }
-`;
-
-const Foot = styled.footer`
-  margin-top: 120px;
-  padding: 24px 0 40px;
-  border-top: 1px solid ${colors.border};
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 14px;
-  color: ${colors.grayDark};
-
-  ${MOBILE} {
-    margin-top: 80px;
-    flex-direction: column;
-    align-items: center;
-  }
-`;
-
-const ToTop = styled.button`
-  font-size: 14px;
-  color: ${colors.grayDark};
-  transition: color 0.2s ease;
-  &:hover,
-  &:focus-visible {
-    color: ${colors.white};
-  }
-`;
-
 export default function Contact() {
   const [ref, inView] = useInView(0.2);
   const [copied, setCopied] = useState(false);
@@ -260,29 +204,7 @@ export default function Contact() {
               <Send type="submit">Send</Send>
             </Card>
           </Reveal>
-          <Reveal className={cls} $delay={0.25}>
-            <LinkRow>
-              {links.map((l) => (
-                <li key={l.label}>
-                  <a href={l.href} target="_blank" rel="noopener noreferrer">
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </LinkRow>
-          </Reveal>
         </Wrap>
-        <Foot>
-          <span>© {new Date().getFullYear()} Agam Lamba</span>
-          <ToTop
-            type="button"
-            onClick={() =>
-              window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })
-            }
-          >
-            Back to top ↑
-          </ToTop>
-        </Foot>
       </Container>
     </Section>
   );

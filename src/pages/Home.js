@@ -8,6 +8,7 @@ import Approach from '../components/Home/Approach';
 import WorkMarquee from '../components/Home/WorkMarquee';
 import LetsWork from '../components/Home/LetsWork';
 import Contact from '../components/Home/Contact';
+import Footer from '../components/Home/Footer';
 // Kept exactly as they were:
 import ZoomWords from '../components/ZoomWords';
 import LogoPlayground from '../components/LogoPlayground';
@@ -27,6 +28,7 @@ export default function Home() {
         <LetsWork />
         <Contact />
       </main>
+      <Footer />
     </>
   );
 }
