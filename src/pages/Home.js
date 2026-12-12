@@ -1,23 +1,30 @@
 import React from 'react';
 
-import Navbar from '../components/Navbar';
-import Hero from '../components/Hero';
-import StickyNotes from '../components/StickyNotes';
-import LogoPlayground from '../components/LogoPlayground';
-import FeaturedWork from '../components/FeaturedWork';
+import Header from '../components/Home/Header';
+import Intro from '../components/Home/Intro';
+import ProjectStrip from '../components/Home/ProjectStrip';
+import About from '../components/Home/About';
+import Approach from '../components/Home/Approach';
+import WorkMarquee from '../components/Home/WorkMarquee';
+import Contact from '../components/Home/Contact';
+// Kept exactly as they were:
 import ZoomWords from '../components/ZoomWords';
-import Contact from '../components/Contact';
+import LogoPlayground from '../components/LogoPlayground';
 
 export default function Home() {
   return (
     <>
-      <Hero />
-      <StickyNotes />
-      <Navbar />
-      <LogoPlayground />
-      <FeaturedWork />
-      <ZoomWords />
-      <Contact />
+      <Header />
+      <main>
+        <Intro />
+        <ProjectStrip />
+        <About />
+        <ZoomWords />
+        <Approach />
+        <LogoPlayground />
+        <WorkMarquee />
+        <Contact />
+      </main>
     </>
   );
 }
