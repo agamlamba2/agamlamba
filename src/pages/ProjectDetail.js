@@ -1,12 +1,12 @@
-import React, { useEffect } from 'react';
-import { useParams, Navigate, Link } from 'react-router-dom';
-import styled from 'styled-components';
+import React, { useEffect } from "react";
+import { useParams, Navigate, Link } from "react-router-dom";
+import styled from "styled-components";
 
-import Navbar from '../components/Navbar';
-import Contact from '../components/Contact';
-import ProjectGate from '../components/ProjectGate';
-import colors from '../assets/styles/variables/colors';
-import { projects, getProject } from '../data/projects';
+import Navbar from "../components/Navbar";
+import Contact from "../components/Contact";
+import ProjectGate from "../components/ProjectGate";
+import colors from "../assets/styles/variables/colors";
+import { projects, getProject } from "../data/projects";
 
 const Article = styled.article`
   background: ${colors.bg};
@@ -14,6 +14,27 @@ const Article = styled.article`
 
   @media (max-width: 768px) {
     padding: 40px 20px 0;
+  }
+`;
+
+/* Image-only layout: no side padding so images run to the column edges. */
+const StackArticle = styled.article`
+  background: ${colors.bg};
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .next {
+    padding: 0 48px;
+    @media (max-width: 768px) {
+      padding: 0 20px;
+    }
   }
 `;
 
@@ -158,6 +179,18 @@ const FullBleed = styled.div`
   width: 100%;
 `;
 
+/* Images butted edge to edge so the page reads as one continuous canvas. */
+const Stack = styled.div`
+  max-width: 1400px;
+  margin: 0 auto;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+`;
+
 const NextWrap = styled.div`
   max-width: 1100px;
   margin: 140px auto 0;
@@ -192,7 +225,7 @@ const NextLink = styled(Link)`
 `;
 
 function Section({ block }) {
-  if (block.type === 'text') {
+  if (block.type === "text") {
     return (
       <div>
         {block.heading && <BlockHeading>{block.heading}</BlockHeading>}
@@ -200,16 +233,31 @@ function Section({ block }) {
       </div>
     );
   }
-  if (block.type === 'image') {
+  if (block.type === "image") {
     const img = (
       <figure>
-        <FullImage src={block.src} alt={block.caption || ''} />
+        <FullImage src={block.src} alt={block.caption || ""} />
         {block.caption && <Caption>{block.caption}</Caption>}
       </figure>
     );
     return block.fullBleed ? <FullBleed>{img}</FullBleed> : img;
   }
-  if (block.type === 'duo') {
+  if (block.type === "stack") {
+    return (
+      <Stack>
+        {block.src.map((s, i) => (
+          <img
+            key={i}
+            src={s}
+            alt=""
+            loading={i === 0 ? "eager" : "lazy"}
+            decoding="async"
+          />
+        ))}
+      </Stack>
+    );
+  }
+  if (block.type === "duo") {
     return (
       <Duo>
         {block.src.map((s, i) => (
@@ -238,34 +286,49 @@ export default function ProjectDetail() {
     <>
       <Navbar overlay={false} />
       <ProjectGate>
-        <Article>
-          <Inner>
-            <Back to="/#projects">← Back to work</Back>
-            <Title>{project.title}</Title>
-            {project.overview && <Subtitle>{project.desc}</Subtitle>}
-            <MetaRow>
-              {project.meta.map((m) => (
-                <MetaItem key={m.label}>
-                  <MetaLabel>{m.label}</MetaLabel>
-                  <MetaValue>{m.value}</MetaValue>
-                </MetaItem>
-              ))}
-            </MetaRow>
-            <Hero $src={project.cover} />
-          </Inner>
-
-          <Body>
-            {project.overview && <Overview>{project.overview}</Overview>}
+        {project.layout === "stack" ? (
+          <StackArticle aria-label={project.title}>
+            <h1 className="sr-only">{project.title}</h1>
             {project.sections.map((block, i) => (
               <Section key={i} block={block} />
             ))}
-          </Body>
+            <div className="next">
+              <NextWrap>
+                <NextLabel>Next project</NextLabel>
+                <NextLink to={`/${next.slug}`}>{next.title} →</NextLink>
+              </NextWrap>
+            </div>
+          </StackArticle>
+        ) : (
+          <Article>
+            <Inner>
+              <Back to="/#projects">← Back to work</Back>
+              <Title>{project.title}</Title>
+              {project.overview && <Subtitle>{project.desc}</Subtitle>}
+              <MetaRow>
+                {project.meta.map((m) => (
+                  <MetaItem key={m.label}>
+                    <MetaLabel>{m.label}</MetaLabel>
+                    <MetaValue>{m.value}</MetaValue>
+                  </MetaItem>
+                ))}
+              </MetaRow>
+              <Hero $src={project.cover} />
+            </Inner>
 
-          <NextWrap>
-            <NextLabel>Next project</NextLabel>
-            <NextLink to={`/${next.slug}`}>{next.title} →</NextLink>
-          </NextWrap>
-        </Article>
+            <Body>
+              {project.overview && <Overview>{project.overview}</Overview>}
+              {project.sections.map((block, i) => (
+                <Section key={i} block={block} />
+              ))}
+            </Body>
+
+            <NextWrap>
+              <NextLabel>Next project</NextLabel>
+              <NextLink to={`/${next.slug}`}>{next.title} →</NextLink>
+            </NextWrap>
+          </Article>
+        )}
         <Contact />
       </ProjectGate>
     </>
