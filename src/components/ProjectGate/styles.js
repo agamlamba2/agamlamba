@@ -50,7 +50,41 @@ export const GateText = styled.p`
 export const GateForm = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 12px;
+`;
+
+export const GateField = styled.div`
+  position: relative;
+`;
+
+/* Show / hide password toggle, inside the input on the right. */
+export const GateToggle = styled.button`
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: ${colors.gray};
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: ${colors.white};
+  }
+  &:focus-visible {
+    outline: 2px solid ${colors.white};
+    outline-offset: 0;
+  }
+  svg {
+    width: 20px;
+    height: 20px;
+  }
 `;
 
 export const GateInput = styled.input`
@@ -60,7 +94,9 @@ export const GateInput = styled.input`
   background: ${colors.bgCard};
   border: 1px solid ${({ $error }) => ($error ? colors.primary : '#4f4f4f')};
   border-radius: 8px;
-  padding: 14px 16px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 52px 14px 16px;
   outline: none;
   transition: border-color 0.2s ease;
 
@@ -82,6 +118,7 @@ export const GateButton = styled.button`
   border: none;
   border-radius: 8px;
   padding: 14px 16px;
+  margin-top: 32px;
   cursor: pointer;
   transition: opacity 0.2s ease;
 
@@ -94,4 +131,5 @@ export const GateError = styled.p`
   font-size: 0.85rem;
   color: ${colors.primary};
   min-height: 1.1em;
+  margin-top: 12px;
 `;
