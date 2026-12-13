@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   GateWrap,
   GateCard,
-  GateBadge,
   GateTitle,
   GateText,
   GateForm,
@@ -38,11 +37,11 @@ export default function ProjectGate({ children }) {
   return (
     <GateWrap>
       <GateCard>
-        <GateBadge>Protected</GateBadge>
-        <GateTitle>This project is locked</GateTitle>
+        <GateTitle>This case study is locked</GateTitle>
         <GateText>
-          Enter the password to view this case study. Once unlocked, you can
-          browse all case studies for this session.
+          Please contact me directly to get the password. If you have the
+          password, please enter it below to view this case study. Once
+          unlocked, you can browse all case studies for this session.
         </GateText>
         <GateForm onSubmit={onSubmit}>
           <GateInput

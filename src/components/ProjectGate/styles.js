@@ -1,36 +1,43 @@
 import styled from 'styled-components';
 import colors from '../../assets/styles/variables/colors';
 
+/* Sits inside the case study Page, which already starts 80px under the
+   header: another 80px puts the card 160px below it. */
+const HEADER_GAP = 160;
+const PAGE_TOP = 80;
+
 export const GateWrap = styled.div`
-  min-height: 100vh;
   background: ${colors.bg};
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 120px 24px;
+  padding: ${HEADER_GAP - PAGE_TOP}px 0 ${HEADER_GAP}px;
 `;
 
 export const GateCard = styled.div`
   width: 100%;
-  max-width: 420px;
+  max-width: 720px;
   text-align: center;
-`;
 
-export const GateBadge = styled.div`
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: ${colors.primary};
-  margin-bottom: 16px;
+  p,
+  form {
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 `;
 
 export const GateTitle = styled.h1`
   font-size: clamp(2rem, 5vw, 3rem);
   font-weight: 800;
   letter-spacing: -1.5px;
+  line-height: 1.15;
   color: ${colors.white};
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+
+  /* one line on desktop */
+  @media (min-width: 810px) {
+    white-space: nowrap;
+  }
 `;
 
 export const GateText = styled.p`
