@@ -16,6 +16,7 @@ const END = 0.1; // …and is settled by 10% (or by its final resting spot)
 const MAX_Y = 200; // ± yPercent scatter
 const MAX_ROT = 30; // ± degrees scatter
 const SMOOTH = 0.14; // per-frame scrub smoothing
+const FOOTER_GAP = 40; // space between the line and the footer (matches Footer margin-top)
 
 // gsap elastic.out(1.2, 1)
 const AMP = 1.2;
@@ -44,11 +45,18 @@ const Section = styled.section`
   }
 `;
 
+/* Height is set in JS to (viewport - footer - gap) so that when the pin
+   releases, the line, the gap and the whole footer share the last screen.
+   Only the x axis is clipped so tumbling letters can dip below the line. */
 const Pin = styled.div`
   position: sticky;
   top: 0;
   height: 100vh;
   overflow: hidden;
+  @supports (overflow: clip) {
+    overflow: visible;
+    overflow-x: clip;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     position: relative;
@@ -61,7 +69,7 @@ const Pin = styled.div`
 const Line = styled.h2`
   position: absolute;
   left: 0;
-  top: 24vh;
+  bottom: 0;
   width: max-content;
   white-space: nowrap;
   font-size: clamp(80px, 11vw, 200px);
@@ -128,7 +136,12 @@ export default function LetsWork() {
       startX = w;
       endX = Math.min(pad, w - pad - textW);
       travel = startX - endX;
-      section.style.height = `${vh + travel}px`;
+      // pin = everything above the footer on the final screen
+      const footer = document.querySelector('footer');
+      const fh = footer ? footer.offsetHeight : 0;
+      const pinH = Math.max(vh - fh - FOOTER_GAP, line.offsetHeight + FOOTER_GAP);
+      pin.style.height = `${pinH}px`;
+      section.style.height = `${pinH + travel}px`;
       lefts = letters.map((el) => (el ? el.offsetLeft : 0));
     };
 
@@ -186,6 +199,7 @@ export default function LetsWork() {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', measure);
       section.style.height = '';
+      pin.style.height = '';
     };
   }, [chars]);
 

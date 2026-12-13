@@ -19,19 +19,13 @@ const links = [
 ];
 
 const Wrap = styled.footer`
-  margin-top: 160px;
+  margin-top: 40px; /* sits 40px under the "Let's get to work" line */
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   overflow: hidden; /* cells slide in from 40px right; don't widen the page */
   border-top: 1px solid ${RULE};
   background: ${colors.bg};
 
-  @media (max-width: 1199px) {
-    margin-top: 112px;
-  }
-  @media (max-width: 809px) {
-    margin-top: 80px;
-  }
 `;
 
 const Bar = styled.span`
