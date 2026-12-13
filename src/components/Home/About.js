@@ -9,6 +9,18 @@ import { Container, MOBILE, Reveal, Section, useInView } from './shared';
 
 const STICKY_TOP = 120; // clears the collapsed menu button
 
+/* Extra breathing room before "Companies I've worked with". */
+const BioSection = styled(Section)`
+  padding-bottom: 160px;
+
+  @media (max-width: 1279px) {
+    padding-bottom: 112px;
+  }
+  ${MOBILE} {
+    padding-bottom: 80px;
+  }
+`;
+
 const Layout = styled.div`
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);
@@ -103,7 +115,7 @@ export default function About() {
   const cls = inView ? 'in' : '';
 
   return (
-    <Section id="about" aria-labelledby="about-heading">
+    <BioSection id="about" aria-labelledby="about-heading">
       <Container>
         <Layout ref={ref}>
           <Pin>
@@ -149,6 +161,6 @@ export default function About() {
           </div>
         </Layout>
       </Container>
-    </Section>
+    </BioSection>
   );
 }
