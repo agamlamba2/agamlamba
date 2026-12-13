@@ -10,7 +10,7 @@ import { GUTTER, GUTTER_MOBILE, MOBILE, reducedMotion } from './shared';
 const links = [
   { label: 'About', hash: 'about' },
   { label: 'My approach', to: '/my-approach' },
-  { label: 'Projects', to: '/project' },
+  { label: 'Case Studies', to: '/project' },
   { label: 'Success stories', to: '/success-stories' },
 ];
 const SIDE = 48; // Figma side padding for the resting row

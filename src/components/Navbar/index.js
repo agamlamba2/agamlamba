@@ -11,7 +11,7 @@ import {
 } from './styles';
 
 const links = [
-  { label: 'Projects', to: '/project' },
+  { label: 'Case Studies', to: '/project' },
   { label: 'Work with me', to: '/work-with-me' },
   { label: 'My approach', to: '/my-approach' },
   { label: 'Success stories', to: '/success-stories' },

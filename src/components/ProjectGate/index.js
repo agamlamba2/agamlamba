@@ -42,7 +42,7 @@ export default function ProjectGate({ children }) {
         <GateTitle>This project is locked</GateTitle>
         <GateText>
           Enter the password to view this case study. Once unlocked, you can
-          browse all projects for this session.
+          browse all case studies for this session.
         </GateText>
         <GateForm onSubmit={onSubmit}>
           <GateInput

@@ -16,6 +16,7 @@ const animateIn = css`
 
 export const ContactSection = styled.section`
   background: ${colors.bg};
+  overflow-x: clip; /* buttons slide in from 40px right; don't widen the page */
   display: flex;
   gap: 208px;
   align-items: flex-end;

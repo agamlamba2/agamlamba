@@ -15,6 +15,8 @@ import coverRewards from '../assets/project-covers/img_project_cover_rewards.web
 import coverTravelAssist from '../assets/project-covers/img_project_cover_travel_assist.webp';
 import coverWorksmart from '../assets/project-covers/img_project_cover_worksmart.webp';
 import coverYudu from '../assets/project-covers/img_project_cover_yudu.webp';
+// Placeholder until the real cover is uploaded (see project-covers/README.md).
+import coverBakersDelight from '../assets/reel-placeholders/p1.svg';
 
 // Homepage "Featured work" covers (separate art from the detail-page covers).
 import featuredTaste from '../assets/images/img_featured_project_cover_taste.webp';
@@ -207,6 +209,15 @@ export const projects = [
     title: 'Yudu',
     desc: 'Product Design',
     cover: coverYudu,
+    meta: [],
+    overview: '',
+    sections: [],
+  },
+  {
+    slug: 'bakers-delight-app-concept',
+    title: 'Bakers Delight',
+    desc: 'Product Design: App Concept',
+    cover: coverBakersDelight,
     meta: [],
     overview: '',
     sections: [],
