@@ -5,6 +5,7 @@ import styled from "styled-components";
 import Header from "../components/Home/Header";
 import Footer from "../components/Home/Footer";
 import ProjectGate from "../components/ProjectGate";
+import { ArrowBadge } from "../components/Home/shared";
 import colors from "../assets/styles/variables/colors";
 import { projects, getProject } from "../data/projects";
 
@@ -34,10 +35,6 @@ const StackArticle = styled.article`
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
-  }
-
-  .next > div {
-    margin-top: ${PAGE_Y}px;
   }
 `;
 
@@ -250,38 +247,130 @@ function StackItem({ item, eager }) {
   );
 }
 
-const NextWrap = styled.div`
-  max-width: 1100px;
-  margin: 140px auto 0;
-  padding-top: 48px;
-  border-top: 1px solid #2a2a2a;
-
-  @media (max-width: 768px) {
-    margin-top: 96px;
-  }
+/* "Check out another case study": previous + next project cards. */
+const More = styled.section`
+  margin-top: ${PAGE_Y}px;
 `;
 
-const NextLabel = styled.span`
-  font-size: 0.8rem;
+const MoreHeading = styled.h2`
+  font-size: clamp(28px, 3vw, 40px);
   font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: ${colors.grayDark};
-`;
-
-const NextLink = styled(Link)`
-  display: block;
-  margin-top: 8px;
-  font-size: clamp(1.8rem, 4vw, 3rem);
-  font-weight: 800;
-  letter-spacing: -1.5px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: ${colors.white};
-  transition: color 0.3s ease;
+  margin: 0 0 40px;
 
-  &:hover {
-    color: ${colors.primary};
+  @media (max-width: 809px) {
+    margin-bottom: 28px;
   }
 `;
+
+const MoreGrid = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px 24px;
+
+  @media (max-width: 809px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+const Card = styled(Link)`
+  display: block;
+  color: inherit;
+  text-decoration: none;
+`;
+
+const CardMedia = styled.div`
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+  background: ${colors.bgCard};
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ${Card}:hover & img {
+    transform: scale(1.04);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+    ${Card}:hover & img {
+      transform: none;
+    }
+  }
+`;
+
+const CardLabel = styled.span`
+  display: block;
+  margin-top: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: ${colors.gray};
+`;
+
+const CardTitle = styled.h3`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 0;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: ${colors.white};
+
+  span {
+    display: inline-block;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  ${Card}:hover & span {
+    transform: translateX(6px);
+  }
+`;
+
+const CardDesc = styled.p`
+  margin: 10px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: ${colors.grayLight};
+`;
+
+function MoreCaseStudies({ prev, next }) {
+  const items = [
+    { p: prev, label: "Previous case study" },
+    { p: next, label: "Next case study" },
+  ];
+  return (
+    <More aria-labelledby="more-heading">
+      <MoreHeading id="more-heading">Check out another case study</MoreHeading>
+      <MoreGrid>
+        {items.map(({ p, label }) => (
+          <Card key={label} to={`/${p.slug}`} className="has-badge">
+            <CardMedia>
+              <img src={p.cover} alt="" loading="lazy" decoding="async" />
+              <ArrowBadge />
+            </CardMedia>
+            <CardLabel>{label}</CardLabel>
+            <CardTitle>
+              {p.title} <span aria-hidden="true">→</span>
+            </CardTitle>
+            {p.desc && <CardDesc>{p.desc}</CardDesc>}
+          </Card>
+        ))}
+      </MoreGrid>
+    </More>
+  );
+}
 
 function Section({ block }) {
   if (block.type === "text") {
@@ -334,6 +423,7 @@ export default function ProjectDetail() {
 
   const index = projects.findIndex((p) => p.slug === slug);
   const next = projects[(index + 1) % projects.length];
+  const prev = projects[(index - 1 + projects.length) % projects.length];
 
   return (
     <>
@@ -346,12 +436,7 @@ export default function ProjectDetail() {
               {project.sections.map((block, i) => (
                 <Section key={i} block={block} />
               ))}
-              <div className="next">
-                <NextWrap>
-                  <NextLabel>Next project</NextLabel>
-                  <NextLink to={`/${next.slug}`}>{next.title} →</NextLink>
-                </NextWrap>
-              </div>
+              <MoreCaseStudies prev={prev} next={next} />
             </StackArticle>
           ) : (
             <Article>
@@ -377,10 +462,7 @@ export default function ProjectDetail() {
                 ))}
               </Body>
 
-              <NextWrap>
-                <NextLabel>Next project</NextLabel>
-                <NextLink to={`/${next.slug}`}>{next.title} →</NextLink>
-              </NextWrap>
+              <MoreCaseStudies prev={prev} next={next} />
             </Article>
           )}
         </ProjectGate>
