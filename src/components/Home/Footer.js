@@ -19,7 +19,8 @@ const links = [
 ];
 
 const Wrap = styled.footer`
-  margin-top: 160px; /* sits 160px under the "Let's get to work" line (LetsWork FOOTER_GAP) */
+  /* homepage: 160px under the "Let's get to work" line (LetsWork FOOTER_GAP) */
+  margin-top: ${({ $gap }) => $gap}px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   overflow: hidden; /* cells slide in from 40px right; don't widen the page */
@@ -111,10 +112,10 @@ const Cell = styled.a`
   }
 `;
 
-export default function Footer() {
+export default function Footer({ gap = 160 }) {
   const [ref, inView] = useInView(0.15);
   return (
-    <Wrap ref={ref} id="footer" aria-label="Get in touch">
+    <Wrap ref={ref} id="footer" aria-label="Get in touch" $gap={gap}>
       {links.map((l, i) => (
         <Cell
           key={l.label}

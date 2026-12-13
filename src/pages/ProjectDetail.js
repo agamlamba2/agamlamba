@@ -2,25 +2,31 @@ import React, { useEffect } from "react";
 import { useParams, Navigate, Link } from "react-router-dom";
 import styled from "styled-components";
 
-import Navbar from "../components/Navbar";
-import Contact from "../components/Contact";
+import Header from "../components/Home/Header";
+import Footer from "../components/Home/Footer";
 import ProjectGate from "../components/ProjectGate";
 import colors from "../assets/styles/variables/colors";
 import { projects, getProject } from "../data/projects";
 
-const Article = styled.article`
+/* Case study page frame: 48px side margins, 80px under the header and
+   80px above the footer (the footer's own top margin), always on #111. */
+const PAGE_X = 48;
+const PAGE_X_MOBILE = 20;
+const PAGE_Y = 80;
+
+const Page = styled.main`
   background: ${colors.bg};
-  padding: 64px 48px 0;
+  padding: ${PAGE_Y}px ${PAGE_X}px 0;
 
   @media (max-width: 768px) {
-    padding: 40px 20px 0;
+    padding: ${PAGE_Y}px ${PAGE_X_MOBILE}px 0;
   }
 `;
 
-/* Image-only layout: no side padding so images run to the column edges. */
-const StackArticle = styled.article`
-  background: ${colors.bg};
+const Article = styled.article``;
 
+/* Image-only layout: images run the full width between the page margins. */
+const StackArticle = styled.article`
   .sr-only {
     position: absolute;
     width: 1px;
@@ -30,11 +36,8 @@ const StackArticle = styled.article`
     white-space: nowrap;
   }
 
-  .next {
-    padding: 0 48px;
-    @media (max-width: 768px) {
-      padding: 0 20px;
-    }
+  .next > div {
+    margin-top: ${PAGE_Y}px;
   }
 `;
 
@@ -181,9 +184,6 @@ const FullBleed = styled.div`
 
 /* Images butted edge to edge so the page reads as one continuous canvas. */
 const Stack = styled.div`
-  max-width: 1400px;
-  margin: 0 auto;
-
   img {
     display: block;
     width: 100%;
@@ -284,53 +284,55 @@ export default function ProjectDetail() {
 
   return (
     <>
-      <Navbar overlay={false} />
-      <ProjectGate>
-        {project.layout === "stack" ? (
-          <StackArticle aria-label={project.title}>
-            <h1 className="sr-only">{project.title}</h1>
-            {project.sections.map((block, i) => (
-              <Section key={i} block={block} />
-            ))}
-            <div className="next">
+      <Header />
+      <Page>
+        <ProjectGate>
+          {project.layout === "stack" ? (
+            <StackArticle aria-label={project.title}>
+              <h1 className="sr-only">{project.title}</h1>
+              {project.sections.map((block, i) => (
+                <Section key={i} block={block} />
+              ))}
+              <div className="next">
+                <NextWrap>
+                  <NextLabel>Next project</NextLabel>
+                  <NextLink to={`/${next.slug}`}>{next.title} →</NextLink>
+                </NextWrap>
+              </div>
+            </StackArticle>
+          ) : (
+            <Article>
+              <Inner>
+                <Back to="/#projects">← Back to work</Back>
+                <Title>{project.title}</Title>
+                {project.overview && <Subtitle>{project.desc}</Subtitle>}
+                <MetaRow>
+                  {project.meta.map((m) => (
+                    <MetaItem key={m.label}>
+                      <MetaLabel>{m.label}</MetaLabel>
+                      <MetaValue>{m.value}</MetaValue>
+                    </MetaItem>
+                  ))}
+                </MetaRow>
+                <Hero $src={project.cover} />
+              </Inner>
+
+              <Body>
+                {project.overview && <Overview>{project.overview}</Overview>}
+                {project.sections.map((block, i) => (
+                  <Section key={i} block={block} />
+                ))}
+              </Body>
+
               <NextWrap>
                 <NextLabel>Next project</NextLabel>
                 <NextLink to={`/${next.slug}`}>{next.title} →</NextLink>
               </NextWrap>
-            </div>
-          </StackArticle>
-        ) : (
-          <Article>
-            <Inner>
-              <Back to="/#projects">← Back to work</Back>
-              <Title>{project.title}</Title>
-              {project.overview && <Subtitle>{project.desc}</Subtitle>}
-              <MetaRow>
-                {project.meta.map((m) => (
-                  <MetaItem key={m.label}>
-                    <MetaLabel>{m.label}</MetaLabel>
-                    <MetaValue>{m.value}</MetaValue>
-                  </MetaItem>
-                ))}
-              </MetaRow>
-              <Hero $src={project.cover} />
-            </Inner>
-
-            <Body>
-              {project.overview && <Overview>{project.overview}</Overview>}
-              {project.sections.map((block, i) => (
-                <Section key={i} block={block} />
-              ))}
-            </Body>
-
-            <NextWrap>
-              <NextLabel>Next project</NextLabel>
-              <NextLink to={`/${next.slug}`}>{next.title} →</NextLink>
-            </NextWrap>
-          </Article>
-        )}
-        <Contact />
-      </ProjectGate>
+            </Article>
+          )}
+        </ProjectGate>
+      </Page>
+      <Footer gap={PAGE_Y} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import colors from '../../assets/styles/variables/colors';
 import logo from '../../assets/images/AL Logo.svg';
@@ -15,8 +15,12 @@ const links = [
 ];
 const SIDE = 48; // Figma side padding for the resting row
 
-const linkProps = (l, onClick) =>
-  l.hash
+// In-page links scroll smoothly on the homepage; elsewhere (e.g. case
+// studies) they route to the homepage and Home scrolls to the hash.
+const linkProps = (l, onClick, onHome = true) =>
+  l.hash && !onHome
+    ? { to: `/#${l.hash}`, onClick }
+    : l.hash
     ? {
         as: 'a',
         href: `#${l.hash}`,
@@ -258,6 +262,7 @@ const Panel = styled.div`
 `;
 
 export default function Header() {
+  const onHome = useLocation().pathname === '/';
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
@@ -322,7 +327,7 @@ export default function Header() {
           {links.map((l, i) => (
             <NavItem
               key={l.label}
-              {...linkProps(l)}
+              {...linkProps(l, undefined, onHome)}
               tabIndex={collapsed ? -1 : 0}
               ref={(el) => {
                 itemRefs.current[i] = el;
@@ -348,7 +353,7 @@ export default function Header() {
             </Toggle>
             <Panel id="home-menu" className={open ? 'open' : ''}>
               {links.map((l) => (
-                <PanelLink key={l.label} tabIndex={open ? 0 : -1} {...linkProps(l, () => setOpen(false))}>
+                <PanelLink key={l.label} tabIndex={open ? 0 : -1} {...linkProps(l, () => setOpen(false), onHome)}>
                   {l.label}
                 </PanelLink>
               ))}

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import Header from '../components/Home/Header';
 import Intro from '../components/Home/Intro';
@@ -13,6 +14,15 @@ import ZoomWords from '../components/ZoomWords';
 import LogoPlayground from '../components/LogoPlayground';
 
 export default function Home() {
+  const { hash } = useLocation();
+
+  // Arriving from another page via /#about etc.: jump to that section.
+  useEffect(() => {
+    if (!hash) return undefined;
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 50);
+    return () => clearTimeout(t);
+  }, [hash]);
+
   return (
     <>
       <Header />
