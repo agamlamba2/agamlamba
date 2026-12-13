@@ -6,15 +6,16 @@ import { useInView } from './shared';
 // Same rule colour as the original Contact footer so it reads identically.
 const RULE = '#4f4f4f';
 
+// Reading order: left to right, then top to bottom.
 const links = [
-  { label: 'Linkedin', href: 'https://www.linkedin.com/in/agamlamba/', external: true },
-  { label: 'Book a meeting', href: 'https://calendly.com/agamlamba2/30min', external: true },
-  { label: 'Email me', href: 'mailto:agamlamba2@gmail.com', external: false },
   {
     label: 'Download CV',
     href: 'https://www.dropbox.com/scl/fi/b92qa01p9q5m0mhhhizwy/Agam-Lamba-CV-v12-2026-compressed.pdf?rlkey=myfhl8lalme49w53od7z31fct&st=2mmmdgo6&e=1&dl=0',
     external: true,
   },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/agamlamba/', external: true },
+  { label: 'Email me', href: 'mailto:agamlamba2@gmail.com', external: false },
+  { label: 'Book a meeting', href: 'https://calendly.com/agamlamba2/30min', external: true },
 ];
 
 const Wrap = styled.footer`
