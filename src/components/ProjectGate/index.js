@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   GateWrap,
   GateCard,
@@ -46,6 +47,36 @@ const EyeOff = () => (
 
 const PASSWORD = "AgamPortfolio@2026";
 const STORAGE_KEY = "portfolio-unlocked";
+const FAILS_KEY = "portfolio-failed-attempts";
+const ALERTED_KEY = "portfolio-alert-sent";
+const ALERT_AFTER = 3; // wrong attempts before the owner is emailed
+
+const session = {
+  get: (k) => {
+    try {
+      return window.sessionStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k, v) => {
+    try {
+      window.sessionStorage.setItem(k, v);
+    } catch {}
+  },
+};
+
+// Emails the owner (api/gate-alert.js) once per browser session.
+function sendAlert(slug, attempts) {
+  if (session.get(ALERTED_KEY)) return;
+  session.set(ALERTED_KEY, "1");
+  fetch("/api/gate-alert", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slug, attempts, referrer: document.referrer }),
+    keepalive: true,
+  }).catch(() => {});
+}
 
 // Soft, session-based gate: once the correct password is entered, every
 // protected project stays unlocked for the rest of the browser session.
@@ -58,6 +89,10 @@ export default function ProjectGate({ children }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState(false);
   const [show, setShow] = useState(false);
+  const [fails, setFails] = useState(
+    () => parseInt(session.get(FAILS_KEY), 10) || 0,
+  );
+  const { pathname } = useLocation();
 
   if (unlocked) return children;
 
@@ -68,6 +103,10 @@ export default function ProjectGate({ children }) {
       setUnlocked(true);
     } else {
       setError(true);
+      const n = fails + 1;
+      setFails(n);
+      session.set(FAILS_KEY, String(n));
+      if (n >= ALERT_AFTER) sendAlert(pathname.replace(/^\/+|\/+$/g, ""), n);
     }
   };
 
@@ -106,7 +145,11 @@ export default function ProjectGate({ children }) {
           </GateField>
           <GateButton type="submit">Unlock</GateButton>
           <GateError>
-            {error ? "Incorrect password — please try again." : ""}
+            {error
+              ? fails >= ALERT_AFTER
+                ? "Still not right. Get in touch using the buttons below and I’ll send you the password."
+                : "Incorrect password — please try again."
+              : ""}
           </GateError>
         </GateForm>
       </GateCard>
