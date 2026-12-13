@@ -150,7 +150,7 @@ export default function Approach() {
   return (
     <Section aria-labelledby="approach-heading">
       <Container>
-        <H2 id="approach-heading">Approach</H2>
+        <H2 id="approach-heading">Working with me</H2>
         <List>
           {steps.map((s, i) => (
             <Row

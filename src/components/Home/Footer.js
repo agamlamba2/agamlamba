@@ -20,7 +20,8 @@ const links = [
 const Wrap = styled.footer`
   margin-top: 160px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden; /* cells slide in from 40px right; don't widen the page */
   border-top: 1px solid ${RULE};
   background: ${colors.bg};
 

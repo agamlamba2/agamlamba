@@ -2,15 +2,33 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import colors from '../../assets/styles/variables/colors';
-import logo from '../../assets/images/AL Full Logo Transparent.svg';
-import { GUTTER, GUTTER_MOBILE, MOBILE } from './shared';
+import logo from '../../assets/images/AL Logo.svg';
+import { GUTTER, GUTTER_MOBILE, MOBILE, reducedMotion } from './shared';
 
+// Figma order: two links either side of the centred mark.
+// "About" has no page of its own, so it jumps to the bio section below.
 const links = [
-  { label: 'Projects', to: '/project' },
-  { label: 'Work with me', to: '/work-with-me' },
+  { label: 'About', hash: 'about' },
   { label: 'My approach', to: '/my-approach' },
+  { label: 'Projects', to: '/project' },
   { label: 'Success stories', to: '/success-stories' },
 ];
+const SIDE = 48; // Figma side padding for the resting row
+
+const linkProps = (l, onClick) =>
+  l.hash
+    ? {
+        as: 'a',
+        href: `#${l.hash}`,
+        onClick: (e) => {
+          const el = document.getElementById(l.hash);
+          if (!el) return;
+          e.preventDefault();
+          el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
+          if (onClick) onClick();
+        },
+      }
+    : { to: l.to, onClick };
 
 const COLLAPSE_AT = 80; // px scrolled before the links fold into the menu button
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -18,57 +36,102 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const Bar = styled.header`
   position: relative;
   z-index: 50;
-  height: 120px;
-  padding: 40px ${GUTTER}px 0;
+  height: 112px;
 
   ${MOBILE} {
     height: 88px;
-    padding: 24px ${GUTTER_MOBILE}px 0;
   }
 `;
 
+/* Centred mark; scrolls away with the page like the old wordmark did. */
 const Brand = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  width: 64px;
+  height: 64px;
+  transform: translateX(-50%);
 
   img {
-    height: 24px;
-    width: auto;
+    width: 100%;
+    height: 100%;
+  }
+  &:focus-visible {
+    outline: 2px solid ${colors.primary};
+    outline-offset: 4px;
+    border-radius: 50%;
+  }
+
+  ${MOBILE} {
+    top: 20px;
+    width: 48px;
+    height: 48px;
   }
 `;
 
-/* Fixed so it can follow the page once collapsed. */
+/* Fixed so the menu button can follow the page once collapsed. Spans the
+   width so the links sit in Figma's 5-column row; it ignores the pointer
+   itself so the mark underneath stays clickable. */
 const Right = styled.nav`
   position: fixed;
-  top: 40px;
-  right: ${GUTTER}px;
+  top: 36px;
+  left: ${SIDE}px;
+  right: ${SIDE}px;
   z-index: 60;
   height: 40px;
-  display: flex;
-  align-items: center;
+  pointer-events: none;
 
   ${MOBILE} {
     top: 24px;
+    left: ${GUTTER_MOBILE}px;
     right: ${GUTTER_MOBILE}px;
   }
 `;
 
 const LinkRow = styled.div`
-  display: flex;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr 112px 1fr 1fr;
+  column-gap: 48px;
   align-items: center;
-  gap: 32px;
-  margin-right: 8px;
+
+  > :nth-child(1),
+  > :nth-child(2) {
+    justify-self: start;
+  }
+  > :nth-child(3) {
+    grid-column: 4;
+    justify-self: end;
+  }
+  > :nth-child(4) {
+    justify-self: end;
+  }
 
   ${MOBILE} {
     display: none;
   }
 `;
 
+/* Collapsed button keeps its original spot: 40px from the top and right. */
+const MenuSlot = styled.div`
+  position: absolute;
+  top: 4px;
+  width: 40px;
+  height: 40px;
+  right: ${GUTTER - SIDE}px;
+  pointer-events: auto;
+
+  ${MOBILE} {
+    top: 0;
+    right: 0;
+  }
+`;
+
 /* Each link folds toward the menu button with its own offset (staggered). */
 const NavItem = styled(Link)`
   font-size: 18px;
-  color: ${colors.gray};
+  color: ${colors.grayLight};
+  pointer-events: auto;
   transform-origin: right center;
   transition: opacity 0.2s ease-out, transform 0.35s ${EASE}, color 0.2s ease;
 
@@ -152,6 +215,9 @@ const Toggle = styled.button`
   }
 `;
 
+// styled so `as="a"` can swap in a plain anchor for in-page links
+const PanelLink = styled(Link)``;
+
 /* Panel grows out of the button's corner. */
 const Panel = styled.div`
   position: absolute;
@@ -215,8 +281,10 @@ export default function Header() {
     // offsetLeft ignores transforms, so this is right even mid-collapse.
     const measure = () => {
       const btn = wrapRef.current;
-      if (!btn) return;
-      const btnRight = btn.offsetLeft + btn.offsetWidth;
+      const nav = btn && btn.closest('nav');
+      if (!nav) return;
+      // the button hangs off the nav's right edge by (SIDE - GUTTER)
+      const btnRight = nav.clientWidth + (SIDE - GUTTER);
       setFolds(
         itemRefs.current.map((el) =>
           el ? Math.max(0, btnRight - (el.offsetLeft + el.offsetWidth)) : 0
@@ -246,15 +314,15 @@ export default function Header() {
   return (
     <Bar>
       <Brand to="/" aria-label="Agam Lamba — home">
-        <img src={logo} alt="Agam Lamba" />
+        <img src={logo} alt="Agam Lamba" width="64" height="64" />
       </Brand>
       {/* On mobile the links never show inline, so the button is always on. */}
       <Right aria-label="Main" className={collapsed ? 'collapsed' : ''}>
         <LinkRow>
           {links.map((l, i) => (
             <NavItem
-              key={l.to}
-              to={l.to}
+              key={l.label}
+              {...linkProps(l)}
               tabIndex={collapsed ? -1 : 0}
               ref={(el) => {
                 itemRefs.current[i] = el;
@@ -265,6 +333,7 @@ export default function Header() {
             </NavItem>
           ))}
         </LinkRow>
+        <MenuSlot>
         <MobileAware>
           <MenuWrap ref={wrapRef}>
             <Toggle
@@ -279,13 +348,14 @@ export default function Header() {
             </Toggle>
             <Panel id="home-menu" className={open ? 'open' : ''}>
               {links.map((l) => (
-                <Link key={l.to} to={l.to} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
+                <PanelLink key={l.label} tabIndex={open ? 0 : -1} {...linkProps(l, () => setOpen(false))}>
                   {l.label}
-                </Link>
+                </PanelLink>
               ))}
             </Panel>
           </MenuWrap>
         </MobileAware>
+        </MenuSlot>
       </Right>
     </Bar>
   );

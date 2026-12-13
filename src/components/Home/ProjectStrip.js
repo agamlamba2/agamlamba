@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import colors from '../../assets/styles/variables/colors';
 import { featuredProjects } from '../../data/projects';
-import { Chevron, GRID_GAP, GUTTER, GUTTER_MOBILE, MOBILE, reducedMotion } from './shared';
+import { ArrowBadge, Chevron, GRID_GAP, GUTTER, GUTTER_MOBILE, MOBILE, reducedMotion } from './shared';
 
 const PARALLAX = 0.12; // image drift relative to card travel
 const DRAG_THRESHOLD = 6; // px before a press counts as a drag (and not a click)
@@ -77,8 +77,12 @@ const CardLink = styled(Link)`
   background: ${colors.bgCard};
   border: 1px solid ${colors.border};
   -webkit-user-drag: none;
+  --badge-size: 56px;
+  --badge-inset: 24px;
 
   ${MOBILE} {
+    --badge-size: 44px;
+    --badge-inset: 16px;
     aspect-ratio: 4 / 5;
     border-radius: 16px;
   }
@@ -128,24 +132,10 @@ const Caption = styled.div`
 `;
 
 const Title = styled.h3`
-  display: flex;
-  align-items: center;
-  gap: 10px;
   font-size: clamp(26px, 2.4vw, 34px);
   font-weight: 500;
   letter-spacing: -0.02em;
   color: ${colors.white};
-
-  svg {
-    opacity: 0;
-    transform: translateX(-6px);
-    transition: opacity 0.25s ease, transform 0.35s ease;
-  }
-  ${CardLink}:hover & svg,
-  ${CardLink}:focus-visible & svg {
-    opacity: 1;
-    transform: none;
-  }
 `;
 
 const Desc = styled.p`
@@ -366,7 +356,7 @@ export default function ProjectStrip() {
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${N}`}
             >
-              <CardLink to={`/${p.slug}`} draggable={false}>
+              <CardLink to={`/${p.slug}`} draggable={false} className="has-badge">
                 <Media
                   ref={(el) => {
                     mediaRefs.current[i] = el;
@@ -376,11 +366,9 @@ export default function ProjectStrip() {
                   <div />
                 </Media>
                 <Shade />
+                <ArrowBadge />
                 <Caption>
-                  <Title>
-                    {p.title}
-                    <Chevron size={20} />
-                  </Title>
+                  <Title>{p.title}</Title>
                   <Desc>{p.desc}</Desc>
                   {p.meta?.length > 0 && (
                     <Pills>

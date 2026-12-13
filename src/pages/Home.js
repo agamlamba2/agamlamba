@@ -20,10 +20,10 @@ export default function Home() {
       <main>
         <Intro />
         <ProjectStrip />
-        <About />
         <ZoomWords />
-        <Approach />
+        <About />
         <LogoPlayground />
+        <Approach />
         <WorkMarquee />
         <LetsWork />
         <Contact />

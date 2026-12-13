@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import colors from '../../assets/styles/variables/colors';
 import { projects } from '../../data/projects';
-import { Chevron, Container, H2, MOBILE, Section, TextLink, reducedMotion } from './shared';
+import { ArrowBadge, Chevron, Container, H2, MOBILE, Section, TextLink, reducedMotion } from './shared';
 
 const BASE_SPEED = 36; // px/s drift
 const SCROLL_BOOST = 0.35; // extra px/s per px/s of page scroll
@@ -73,7 +73,10 @@ const Tile = styled(Link)`
     transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
   }
 
-  span {
+  --badge-size: 40px;
+  --badge-inset: 14px;
+
+  .name {
     position: absolute;
     left: 16px;
     bottom: 16px;
@@ -96,8 +99,8 @@ const Tile = styled(Link)`
   &:focus-visible img {
     transform: scale(1.05);
   }
-  &:hover span,
-  &:focus-visible span {
+  &:hover .name,
+  &:focus-visible .name {
     opacity: 1;
     transform: none;
   }
@@ -116,15 +119,15 @@ function MarqueeRow({ items, rowRef, trackRef, dupe }) {
           return (
             <li key={`${p.slug}-${i}`} aria-hidden={copy || undefined}>
               <Tile
+                className="has-badge"
                 to={`/${p.slug}`}
                 tabIndex={copy ? -1 : 0}
                 style={{ width: `calc(var(--h) * ${WIDTHS[(i + dupe) % WIDTHS.length]})` }}
                 draggable={false}
               >
                 <img src={p.cover} alt={copy ? '' : p.title} decoding="async" />
-                <span>
-                  {p.title} <Chevron size={12} />
-                </span>
+                <span className="name">{p.title}</span>
+                <ArrowBadge size={14} />
               </Tile>
             </li>
           );

@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
-import colors from '../../assets/styles/variables/colors';
 import { Container, Display, reducedMotion } from './shared';
 
-const EYEBROW = 'Agam Lamba — Lead Designer, Design Systems at Ubank';
-const TAGLINE =
-  'A creative soul living on the intersection of great customer experience and delivering challenging strategic visions.';
+const TAGLINE = 'Product Design Lead for regulated products and high growth startups';
+// Figma breaks the line after "regulated" (desktop only)
+const BREAK_AFTER = TAGLINE.split(' ').indexOf('regulated');
 
 const RADIUS = 120; // px of cursor influence
 const LIFT = 0.12; // em a letter rises at full influence
@@ -26,20 +25,13 @@ const Wrap = styled.div`
   }
 `;
 
-const Eyebrow = styled.p`
-  font-size: 18px;
-  color: ${colors.gray};
-  margin-bottom: 28px;
-  animation: ${rise} 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-`;
-
 const Tagline = styled(Display)`
-  font-size: clamp(38px, 4.6vw, 72px);
-  max-width: 19em;
+  /* Figma: Plus Jakarta Sans SemiBold 56 / 72, 0 tracking */
+  font-size: clamp(34px, 3.9vw, 56px);
+  font-weight: 600;
+  line-height: 1.2857;
+  letter-spacing: 0;
+  max-width: 1344px;
   cursor: default;
 
   .w {
@@ -51,6 +43,12 @@ const Tagline = styled(Display)`
   .c {
     display: inline-block;
     will-change: transform;
+  }
+
+  @media (max-width: 1099px) {
+    .brk {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -161,7 +159,6 @@ export default function Intro() {
   return (
     <Container as="section" aria-label="Introduction">
       <Wrap>
-        <Eyebrow>{EYEBROW}</Eyebrow>
         <Tagline ref={h1Ref} style={{ position: 'relative' }} aria-label={TAGLINE}>
           {words.map((chars, wi) => (
             <React.Fragment key={wi}>
@@ -178,6 +175,7 @@ export default function Intro() {
                   </span>
                 ))}
               </span>{' '}
+              {wi === BREAK_AFTER && <br className="brk" />}
             </React.Fragment>
           ))}
         </Tagline>

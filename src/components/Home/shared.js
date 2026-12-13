@@ -167,3 +167,88 @@ export function Chevron({ size = 14 }) {
     </svg>
   );
 }
+
+/* White arrow badge for image cards. Hidden at rest; on hover of the closest
+   `.has-badge` ancestor it springs in at the top-right corner, and the arrow
+   loops out to the top-right while a fresh one slides in from bottom-left. */
+const BADGE_EASE = 'cubic-bezier(0.34, 1.56, 0.64, 1)'; // slight overshoot
+const SLIDE_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+
+const BadgeEl = styled.span`
+  position: absolute;
+  top: var(--badge-inset, 20px);
+  right: var(--badge-inset, 20px);
+  z-index: 2;
+  width: var(--badge-size, 48px);
+  height: var(--badge-size, 48px);
+  border-radius: 50%;
+  background: ${colors.white};
+  color: ${colors.bg};
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-6px, 6px) scale(0.5) rotate(-45deg);
+  transition: opacity 0.25s ease, transform 0.55s ${BADGE_EASE};
+
+  i {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: transform 0.5s ${SLIDE_EASE};
+  }
+  i + i {
+    transform: translate(-100%, 100%);
+  }
+
+  .has-badge:hover &,
+  .has-badge:focus-visible & {
+    opacity: 1;
+    transform: none;
+  }
+  .has-badge:hover & i:first-child,
+  .has-badge:focus-visible & i:first-child {
+    transform: translate(100%, -100%);
+    transition-delay: 0.18s;
+  }
+  .has-badge:hover & i + i,
+  .has-badge:focus-visible & i + i {
+    transform: none;
+    transition-delay: 0.18s;
+  }
+
+  /* touch screens have no hover: keep it visible */
+  @media (hover: none) {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.2s ease;
+    transform: none;
+    i,
+    i + i {
+      transition: none;
+    }
+  }
+`;
+
+function ArrowSvg({ size }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ArrowBadge({ size = 18 }) {
+  return (
+    <BadgeEl aria-hidden="true">
+      <i>
+        <ArrowSvg size={size} />
+      </i>
+      <i>
+        <ArrowSvg size={size} />
+      </i>
+    </BadgeEl>
+  );
+}
