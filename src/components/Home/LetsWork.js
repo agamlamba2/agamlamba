@@ -16,7 +16,7 @@ const END = 0.1; // …and is settled by 10% (or by its final resting spot)
 const MAX_Y = 200; // ± yPercent scatter
 const MAX_ROT = 30; // ± degrees scatter
 const SMOOTH = 0.14; // per-frame scrub smoothing
-const FOOTER_GAP = 40; // space between the line and the footer (matches Footer margin-top)
+const FOOTER_GAP = 160; // space between the line and the footer (matches Footer margin-top)
 
 // gsap elastic.out(1.2, 1)
 const AMP = 1.2;

@@ -19,7 +19,7 @@ const links = [
 ];
 
 const Wrap = styled.footer`
-  margin-top: 40px; /* sits 40px under the "Let's get to work" line */
+  margin-top: 160px; /* sits 160px under the "Let's get to work" line (LetsWork FOOTER_GAP) */
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   overflow: hidden; /* cells slide in from 40px right; don't widen the page */
