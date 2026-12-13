@@ -1,8 +1,8 @@
 const colors = {
-  bg: '#000000',
+  bg: '#111111',
   bgLight: '#0a0a0a',
-  bgCard: '#111111',
-  bgCardHover: '#1a1a1a',
+  bgCard: '#1a1a1a', // one step above the page so cards still read
+  bgCardHover: '#222222',
 
   primary: '#E21949',
   secondary: '#FFC1CF',

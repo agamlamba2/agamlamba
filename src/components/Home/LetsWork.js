@@ -33,7 +33,7 @@ const seeded = (seed) => () => {
 
 const Section = styled.section`
   position: relative;
-  background: ${colors.bgCard};
+  background: ${colors.bg};
   margin-top: 160px;
 
   @media (max-width: 1279px) {

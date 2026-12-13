@@ -7,7 +7,7 @@ export const Nav = styled.nav`
   z-index: 100;
   margin-top: ${({ $overlay }) => ($overlay ? '-96px' : '0')};
   padding: 0 0 0 48px;
-  background: rgba(0, 0, 0, 0.48);
+  background: rgba(17, 17, 17, 0.48);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid #4f4f4f;

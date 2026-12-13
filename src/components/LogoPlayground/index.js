@@ -43,6 +43,7 @@ const CanvasWrap = styled.div`
   height: 680px;
   border-radius: 24px;
   overflow: hidden;
+  background: #000000; /* the capsule stays black on the #111 page */
   /* no border — just a soft 5% primary-red glow */
   box-shadow: 0 26px 80px rgba(226, 25, 73, 0.05), 0 4px 24px rgba(226, 25, 73, 0.05);
 
