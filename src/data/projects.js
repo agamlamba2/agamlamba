@@ -38,6 +38,8 @@ import featuredWestpac from '../assets/images/img_featured_project_cover_westpac
 //   { type: 'image', src: importedImage, caption?: '…', fullBleed?: true }
 //   { type: 'duo', src: [imgA, imgB] }   // two images side by side
 //   { type: 'stack', src: [a, b, c] }    // images stacked with no gaps
+//     Items can also be videos or embeds, all inside one 24px-rounded container:
+//     src: [img1, { video: clip, poster: img2 }, { embed: 'https://…', ratio: '16 / 9' }]
 // Set `layout: 'stack'` for an image-only page (no title, meta or hero).
 export const projects = [
   {

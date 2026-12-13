@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 
 import Navbar from '../components/Navbar';
 import PageHero from '../components/PageHero';
-import Contact from '../components/Contact';
+import Footer from '../components/Home/Footer';
 
 export default function InfoPage({ title, intro }) {
   useEffect(() => {
@@ -13,7 +13,7 @@ export default function InfoPage({ title, intro }) {
     <>
       <PageHero title={title} intro={intro} />
       <Navbar />
-      <Contact />
+      <Footer />
     </>
   );
 }

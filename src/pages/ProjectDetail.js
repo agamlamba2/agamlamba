@@ -156,7 +156,7 @@ const BlockText = styled.p`
 
 const FullImage = styled.img`
   width: 100%;
-  border-radius: 16px;
+  border-radius: 24px;
   display: block;
 `;
 
@@ -182,14 +182,73 @@ const FullBleed = styled.div`
   width: 100%;
 `;
 
-/* Images butted edge to edge so the page reads as one continuous canvas. */
+/* Images, videos and embeds butted edge to edge inside one rounded container,
+   so the page reads as one continuous canvas. */
 const Stack = styled.div`
-  img {
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate; /* keeps the rounded clip on videos/iframes in Safari */
+
+  img,
+  video {
     display: block;
     width: 100%;
     height: auto;
   }
 `;
+
+const Embed = styled.div`
+  position: relative;
+  width: 100%;
+  aspect-ratio: ${({ $ratio }) => $ratio};
+
+  iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+`;
+
+/* A stack item is an image path, or { video: src } / { embed: url, ratio: "16 / 9" }. */
+function StackItem({ item, eager }) {
+  if (item && typeof item === "object" && item.video) {
+    return (
+      <video
+        src={item.video}
+        poster={item.poster}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+      />
+    );
+  }
+  if (item && typeof item === "object" && item.embed) {
+    return (
+      <Embed $ratio={item.ratio || "16 / 9"}>
+        <iframe
+          src={item.embed}
+          title={item.title || "Embedded content"}
+          loading="lazy"
+          allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
+          allowFullScreen
+        />
+      </Embed>
+    );
+  }
+  return (
+    <img
+      src={item}
+      alt=""
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+    />
+  );
+}
 
 const NextWrap = styled.div`
   max-width: 1100px;
@@ -246,13 +305,7 @@ function Section({ block }) {
     return (
       <Stack>
         {block.src.map((s, i) => (
-          <img
-            key={i}
-            src={s}
-            alt=""
-            loading={i === 0 ? "eager" : "lazy"}
-            decoding="async"
-          />
+          <StackItem key={i} item={s} eager={i === 0} />
         ))}
       </Stack>
     );

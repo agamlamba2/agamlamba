@@ -3,7 +3,7 @@ import styled from 'styled-components';
 
 import Navbar from '../components/Navbar';
 import PageHero from '../components/PageHero';
-import Contact from '../components/Contact';
+import Footer from '../components/Home/Footer';
 import colors from '../assets/styles/variables/colors';
 import { testimonials } from '../data/testimonials';
 
@@ -202,7 +202,7 @@ export default function SuccessStories() {
         </Grid>
       </Section>
 
-      <Contact />
+      <Footer />
     </>
   );
 }

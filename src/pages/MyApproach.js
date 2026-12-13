@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import PageHero from '../components/PageHero';
 import CompetencyFlicker from '../components/CompetencyFlicker';
-import Contact from '../components/Contact';
+import Footer from '../components/Home/Footer';
 
 export default function MyApproach() {
   useEffect(() => {
@@ -18,7 +18,7 @@ export default function MyApproach() {
       />
       <Navbar />
       <CompetencyFlicker />
-      <Contact />
+      <Footer />
     </>
   );
 }

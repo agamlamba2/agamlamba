@@ -7,7 +7,6 @@ import ProjectStrip from '../components/Home/ProjectStrip';
 import About from '../components/Home/About';
 import Approach from '../components/Home/Approach';
 import WorkMarquee from '../components/Home/WorkMarquee';
-import LetsWork from '../components/Home/LetsWork';
 import Footer from '../components/Home/Footer';
 // Kept exactly as they were:
 import ZoomWords from '../components/ZoomWords';
@@ -34,7 +33,6 @@ export default function Home() {
         <LogoPlayground />
         <Approach />
         <WorkMarquee />
-        <LetsWork />
       </main>
       <Footer />
     </>

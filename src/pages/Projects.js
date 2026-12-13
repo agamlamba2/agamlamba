@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import CaseStudiesHero from '../components/CaseStudiesHero';
 import ProjectReel from '../components/ProjectReel';
-import Contact from '../components/Contact';
+import Footer from '../components/Home/Footer';
 import { projects } from '../data/projects';
 
 export default function Projects() {
@@ -24,7 +24,7 @@ export default function Projects() {
       />
       <Navbar />
       <ProjectReel />
-      <Contact />
+      <Footer />
     </>
   );
 }

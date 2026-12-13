@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import Navbar from '../components/Navbar';
 import PageHero from '../components/PageHero';
 import LogoReel3D from '../components/LogoReel3D';
-import Contact from '../components/Contact';
+import Footer from '../components/Home/Footer';
 import colors from '../assets/styles/variables/colors';
 
 /* PLACEHOLDER copy — replace with your real About / Work-with-me content. */
@@ -280,7 +280,7 @@ export default function WorkWithMe() {
 
       <LogoReel3D label="Companies I’ve start up" />
 
-      <Contact />
+      <Footer />
     </>
   );
 }

@@ -35,13 +35,14 @@ const seeded = (seed) => () => {
 const Section = styled.section`
   position: relative;
   background: ${colors.bg};
-  margin-top: 160px;
+  /* space above the section: the page's gap, eased down on smaller screens */
+  margin-top: ${({ $gap }) => $gap}px;
 
   @media (max-width: 1279px) {
-    margin-top: 112px;
+    margin-top: ${({ $gap }) => Math.min($gap, 112)}px;
   }
   @media (max-width: 809px) {
-    margin-top: 80px;
+    margin-top: ${({ $gap }) => Math.min($gap, 80)}px;
   }
 `;
 
@@ -95,7 +96,7 @@ const Line = styled.h2`
   }
 `;
 
-export default function LetsWork() {
+export default function LetsWork({ gap = 160 }) {
   const sectionRef = useRef(null);
   const pinRef = useRef(null);
   const lineRef = useRef(null);
@@ -137,7 +138,8 @@ export default function LetsWork() {
       endX = Math.min(pad, w - pad - textW);
       travel = startX - endX;
       // pin = everything above the footer on the final screen
-      const footer = document.querySelector('footer');
+      // the button grid rendered right after this section (see Footer)
+      const footer = section.nextElementSibling;
       const fh = footer ? footer.offsetHeight : 0;
       const pinH = Math.max(vh - fh - FOOTER_GAP, line.offsetHeight + FOOTER_GAP);
       pin.style.height = `${pinH}px`;
@@ -204,7 +206,7 @@ export default function LetsWork() {
   }, [chars]);
 
   return (
-    <Section ref={sectionRef} aria-label="Let's get to work">
+    <Section ref={sectionRef} aria-label="Let's get to work" $gap={gap}>
       <Pin ref={pinRef}>
         <Line ref={lineRef} aria-label={TEXT}>
           {chars.map(({ ch }, i) =>
